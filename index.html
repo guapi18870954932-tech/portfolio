@@ -10,6 +10,7 @@
       rel="stylesheet"
     />
     <link rel="preload" href="assets/car-v08.glb" as="fetch" type="model/gltf-binary" />
+    <link rel="preload" href="assets/yoyo-v09.glb" as="fetch" type="model/gltf-binary" />
     <link rel="preload" href="assets/station-v09.glb" as="fetch" type="model/gltf-binary" />
     <link rel="preload" href="assets/tower-v09.glb" as="fetch" type="model/gltf-binary" />
     <style>
@@ -2113,6 +2114,15 @@
               </div>
               <div class="three-preview-hint">拖拽旋转 · 滚轮 / 双指缩放</div>
             </div>
+            <div class="three-preview" id="threePreview4" hidden>
+              <div class="three-preview-title">3D Preview<span class="cn">三维模型预览 · 04</span></div>
+              <div class="three-preview-stage" id="threeStage4"></div>
+              <div class="three-preview-status" id="threeStatus4">
+                <span class="three-loader-ring"></span>
+                <span class="three-loader-text">3D 模型加载中…</span>
+              </div>
+              <div class="three-preview-hint">拖拽旋转 · 滚轮 / 双指缩放</div>
+            </div>
           </div>
         </div>
       </section>
@@ -4152,8 +4162,9 @@ void main() {
           coverClass: 'cover-bl',
           three: true,
           model: 'assets/car-v08.glb',
-          model2: 'assets/station-v09.glb',
-          model3: 'assets/tower-v09.glb'
+          model2: 'assets/yoyo-v09.glb',
+          model3: 'assets/station-v09.glb',
+          model4: 'assets/tower-v09.glb'
         },
         {
           number: '10',
@@ -4781,25 +4792,33 @@ void main() {
         var threePreview = document.getElementById('threePreview');
         var threePreview2 = document.getElementById('threePreview2');
         var threePreview3 = document.getElementById('threePreview3');
+        var threePreview4 = document.getElementById('threePreview4');
         if (proj && proj.three) {
           if (threePreview) threePreview.hidden = false;
           buildPreview(proj, { wrapId: 'threePreview', stageId: 'threeStage', statusId: 'threeStatus', modelUrl: proj.model });
           if (proj.model2) {
             if (threePreview2) threePreview2.hidden = false;
-            buildPreview(proj, { wrapId: 'threePreview2', stageId: 'threeStage2', statusId: 'threeStatus2', modelUrl: proj.model2, fitSize: 2.2, distK: 0.7 });
+            buildPreview(proj, { wrapId: 'threePreview2', stageId: 'threeStage2', statusId: 'threeStatus2', modelUrl: proj.model2 });
           } else if (threePreview2) {
             threePreview2.hidden = true;
           }
           if (proj.model3) {
             if (threePreview3) threePreview3.hidden = false;
-            buildPreview(proj, { wrapId: 'threePreview3', stageId: 'threeStage3', statusId: 'threeStatus3', modelUrl: proj.model3 });
+            buildPreview(proj, { wrapId: 'threePreview3', stageId: 'threeStage3', statusId: 'threeStatus3', modelUrl: proj.model3, fitSize: 2.2, distK: 0.7 });
           } else if (threePreview3) {
             threePreview3.hidden = true;
+          }
+          if (proj.model4) {
+            if (threePreview4) threePreview4.hidden = false;
+            buildPreview(proj, { wrapId: 'threePreview4', stageId: 'threeStage4', statusId: 'threeStatus4', modelUrl: proj.model4 });
+          } else if (threePreview4) {
+            threePreview4.hidden = true;
           }
         } else {
           if (threePreview) threePreview.hidden = true;
           if (threePreview2) threePreview2.hidden = true;
           if (threePreview3) threePreview3.hidden = true;
+          if (threePreview4) threePreview4.hidden = true;
           disposeThreePreview();
         }
         if (proj) {
@@ -4928,9 +4947,10 @@ void main() {
         function fitLoadedModel(root) {
           while (model.children.length) model.remove(model.children[0]);
 
-          // 剔除模型自带的地面 / 展台平面（Studio ground 等）
+          // 剔除模型自带的地面 / 展台平面（Studio ground 等），以及模型自带灯光与相机
           var removeList = [];
           root.traverse(function (o) {
+            if (o.isLight || o.isCamera) { removeList.push(o); return; }
             if (o.isMesh && /ground|floor|plane|stage|platform/i.test(o.name || '')) removeList.push(o);
           });
           removeList.forEach(function (o) { if (o.parent) o.parent.remove(o); });
